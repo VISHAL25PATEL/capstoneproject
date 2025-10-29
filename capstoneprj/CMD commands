@@ -1,0 +1,48 @@
+:: 1. Set Java 1.8 Environment
+set JAVA_HOME=C:\path\to\jdk1.8.0_xx
+set PATH=%JAVA_HOME%\bin;%PATH%
+java -version
+
+:: 2. Start Zookeeper
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\zookeeper-server-start.bat .\config\zookeeper.properties
+
+:: 3. Start Kafka Broker (in new CMD window)
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\kafka-server-start.bat .\config\server.properties
+
+:: 4. Create Kafka Topic
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\kafka-topics.bat --create --bootstrap-server localhost:9092 --replication-factor 1 --partitions 1 --topic account-topic
+
+:: 5. Produce JSON Messages to Kafka
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\kafka-console-producer.bat --broker-list localhost:9092 --topic account-topic
+:: Paste messages like:
+{"accountNumber":1001,"customerId":501,"accountType":"CA","branch":"hebbal"}
+{"accountNumber":1002,"customerId":502,"accountType":"SB","branch":"hebbal"}
+
+:: 6. List Kafka Topics
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\kafka-topics.bat --list --bootstrap-server localhost:9092
+
+:: 7. Consume Messages from Kafka (for testing)
+cd C:\kafka_2.12-3.4.0
+.\bin\windows\kafka-console-consumer.bat --bootstrap-server localhost:9092 --topic account-topic --from-beginning
+
+:: 8. Build Java Project (from Eclipse project directory)
+mvn clean install
+
+:: 9. Run Spark Streaming Application
+spark-submit --class com.capstone.bank.spark.SparkAccountAnalytics --master local[*] target/your-jar-file.jar
+:: Replace 'your-jar-file.jar' with the Maven-built JAR
+
+:: 10. Check Output
+:: CSV → C:/capstone/ca
+:: JSON → C:/capstone/sb
+:: Avro → C:/capstone/rd
+:: Parquet → C:/capstone/loan
+:: Aggregation → MySQL 'account_analytics_tbl'
+
+:: 11. Stop Kafka and Zookeeper
+Ctrl + C
